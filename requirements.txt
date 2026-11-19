@@ -1,0 +1,17 @@
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+scipy>=1.11
+lightgbm>=4.3
+xgboost>=2.0
+networkx>=3.2
+openai>=1.40
+pyyaml>=6.0
+matplotlib>=3.8
+# optional
+folktables>=0.0.12   # only for downloading ACS Income
+# baselines (scripts/run_baseline.py)
+torch>=2.2
+ctgan>=0.10
+tabfairgan>=0.1
+be-great>=0.0.8

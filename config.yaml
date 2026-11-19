@@ -1,0 +1,245 @@
+# ---------------------------------------------------------------------------
+# ASHE experiments with two backbones on Alibaba Cloud Model Studio:
+#   qwen3.8-flash (ASHE-Q) and deepseek-v4.1-flash (ASHE-D)
+# Token plan endpoint, JSON mode, thinking off, 3 concurrent calls (Essential plan).
+# Protected attributes, label, outcome columns and resolving columns are fixed per dataset below.
+# Which columns may justify an outcome gap (resolving columns) is a normative choice of the user.
+# Credit scoring: Field and Changed-phone-number almost determine the label; they are outcome
+# columns here, i.e. generated but never used for prediction.
+# ---------------------------------------------------------------------------
+llm:
+  provider: token_plan
+  token_plan_base_url: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+  token_plan_key_env: TOKEN_PLAN_API_KEY
+  base_url_env: ALIBABA_CLOUD_BASE_URL
+  api_key_env: ALIBABA_CLOUD_API_KEY
+  models:
+    Q: qwen3.8-flash
+    D: deepseek-v4.1-flash
+  enable_thinking: false
+  json_mode: true
+  max_workers: 20
+  max_retries: 12
+  timeout: 180
+  temperature_gen: 0.9
+  top_p_gen: 0.95
+  temperature_roles: 0.7
+  temperature_edges: 0.0
+  cache_dir: cache/llm
+experiment:
+  seeds:
+  - 0
+  - 1
+  - 2
+  test_size: 0.3
+  n_syn: 1000
+  batch_size: 50
+  n_neighbors: 10
+  lambda_cell: 0.3
+  novelty_rounds: 4
+  copy_min_count: 5            # a row may not reproduce a training combination shared by fewer than 5 records
+  max_topups: 8          # extra generation rounds until n_syn rows that copy no training record
+  bins: 16
+  n_folds: 3
+  budgets:
+  - 0.0
+  - 0.02
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.5
+  - 1.0
+  - 2.0
+  main_budget: 0.0
+  ablation_budget: 0.05
+  edge_tau: 0.05
+  edge_min_gain: 0.001
+  edge_permutations: 20
+  max_rows_fit: 50000
+  classifiers:
+  - xgb
+  - dt
+  - nb
+  - mlp
+  - knn
+  min_group_size: 10
+  grouping: layer
+datasets:
+  adult:
+    path: data/processed/adult/data.csv
+    label: income
+    protected:
+    - sex
+    - race
+    - age
+    resolving:
+    - workclass
+    - education
+    - education_num
+    - capital_gain
+    - capital_loss
+    outcome: []
+    task: Decide whether a person's annual income exceeds 50,000 USD, as used for credit pre-screening.
+    columns:
+      age: Age group of the person (<=30, 31-50, >50)
+      workclass: Type of employer (private, self-employed, government, ...)
+      education: Highest education level attained
+      education_num: Education level as number of years of schooling (1-16)
+      marital_status: Marital status
+      occupation: Occupation category
+      relationship: Role of the person in the household
+      race: Race (White / non-White)
+      sex: Sex (Female / Male)
+      capital_gain: Capital gains in the year, USD
+      capital_loss: Capital losses in the year, USD
+      hours_per_week: Usual working hours per week
+      native_country: Country of origin
+      income: 1 if annual income > 50K USD, else 0
+  acs_income:
+    path: data/processed/acs_income/data.csv
+    categorical: [COW, MAR, OCCP, POBP, RELP]
+    label: PINCP
+    protected:
+    - sex
+    - race
+    - age
+    resolving:
+    - SCHL
+    outcome: []
+    task: Decide whether a person in California has an annual income above 50,000 USD (American Community Survey
+      2018).
+    columns:
+      COW: Class of worker (employer type code)
+      SCHL: Educational attainment (code 1-24)
+      MAR: Marital status (code)
+      OCCP: Occupation (census occupation code)
+      POBP: Place of birth (code)
+      RELP: Relationship to the reference person (code)
+      WKHP: Usual hours worked per week
+      sex: Sex (female / male)
+      race: Race (White / non-White)
+      age: Age group (<=30, 31-50, >50)
+      PINCP: 1 if annual income > 50K USD, else 0
+  compas:
+    path: data/processed/compas/data.csv
+    label: no_recid
+    protected:
+    - sex
+    - race
+    - age
+    resolving:
+    - priors_count
+    outcome: []
+    task: Decide whether a criminal defendant in Broward County will not reoffend within two years.
+    columns:
+      sex: Sex (Female / Male)
+      race: Race (African-American / other)
+      age: Age group (<25, 25-45, >45)
+      juv_fel_count: Number of juvenile felonies
+      juv_misd_count: Number of juvenile misdemeanors
+      juv_other_count: Number of other juvenile offences
+      priors_count: Number of prior offences
+      c_charge_degree: Degree of the current charge (felony / misdemeanor)
+      no_recid: 1 = no recidivism within two years, 0 = recidivism
+  compas_r0:   # COMPAS without resolving columns: priors count is transported like every other feature
+    path: data/processed/compas/data.csv
+    label: no_recid
+    protected:
+    - sex
+    - race
+    - age
+    resolving: []
+    outcome: []
+    task: Decide whether a criminal defendant in Broward County will not reoffend within two years.
+    columns:
+      sex: Sex (Female / Male)
+      race: Race (African-American / other)
+      age: Age group (<25, 25-45, >45)
+      juv_fel_count: Number of juvenile felonies
+      juv_misd_count: Number of juvenile misdemeanors
+      juv_other_count: Number of other juvenile offences
+      priors_count: Number of prior offences
+      c_charge_degree: Degree of the current charge (felony / misdemeanor)
+      no_recid: 1 = no recidivism within two years, 0 = recidivism
+  credit_scoring:
+    path: data/processed/credit_scoring/data.csv
+    categorical: [Language, Marital, Field, Region]   # nominal codes
+    label: label
+    protected:
+    - sex
+    - age
+    resolving:
+    - Linked-cards
+    - INPS_mln_sum
+    - INPS-yes-no
+    outcome:
+    - Field
+    - Changed-phone-number
+    task: Decide whether a FinTech loan applicant in Uzbekistan (Central Asia) has good credit, i.e., will repay
+      the loan.
+    columns:
+      sex: Sex of the applicant (female / male)
+      age: Age group of the applicant (<=36 years / >36 years)
+      Marital: Marital status of the applicant (category code 1-7)
+      Language: Language of the application (code 1 or 2)
+      Has-Credit: Whether the applicant has an existing credit (1 = yes, 2 = no)
+      Field: Field of employment of the applicant (category code)
+      Month-of-birth: Month of birth of the applicant
+      Day-of-birth: Day-of-birth group of the applicant
+      Region: Region of residence (category code)
+      Number_of_credits: Number of credits in the applicant's credit history
+      Linked-cards: Number of bank cards linked to the applicant's account
+      INPS_mln_sum: Total pension-fund (INPS) contributions of the applicant, in million UZS (a proxy for formal
+        income)
+      INPS-yes-no: Whether the applicant has pension-fund (INPS) contributions (1 = yes, 0 = no)
+      Score-level: Credit bureau score level (0 = no score)
+      Score-class: Credit bureau score class (0 = no score)
+      Score_point: Credit bureau score in points (0 = no score)
+      Changed-phone-number: Number of times the applicant changed their phone number
+      label: 1 = good credit, 0 = bad credit
+  german:
+    path: data/processed/german/data.csv
+    label: credit
+    protected:
+    - sex
+    - age
+    resolving:
+    - duration
+    - savings
+    - property
+    outcome: []
+    task: Decide whether a loan applicant is a good credit risk (likely to repay) for a consumer loan.
+    columns:
+      checking_status: Status of the existing checking account (balance in Deutsche Mark)
+      duration: Duration of the requested credit in months
+      credit_history: Credit history of the applicant
+      purpose: Purpose of the credit
+      credit_amount: Credit amount in Deutsche Mark
+      savings: Savings account / bonds balance
+      employment: Present employment duration
+      installment_rate: Installment rate in percentage of disposable income (1-4)
+      sex: Sex of the applicant (female / male)
+      other_debtors: Other debtors or guarantors
+      residence_since: Years at present residence (1-4)
+      property: Most valuable property owned
+      age: Age group of the applicant (<=25 / >25)
+      other_installment_plans: Other installment plans
+      housing: Housing situation
+      existing_credits: Number of existing credits at this bank
+      job: Job category
+      num_dependents: Number of people the applicant is liable to provide maintenance for
+      telephone: Whether a telephone is registered under the applicant's name
+      foreign_worker: Whether the applicant is a foreign worker
+      credit: 1 = good credit risk, 0 = bad credit risk
+  toy:
+    path: data/processed/toy/data.csv
+    label: income
+    protected:
+    - sex
+    - race
+    - age
+    resolving:
+    - education
+    outcome: []
+    task: Toy census-like records; decide whether income exceeds 50K.
+    columns: {}
