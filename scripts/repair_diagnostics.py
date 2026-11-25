@@ -2,7 +2,7 @@
 features and from the transported features (cell AUC), and how far the transport moves the records.
 
   python scripts/repair_diagnostics.py --dataset adult --model Q --eps 0.0
-Requires the fitted maps of scripts/run_ashe.py (results/<ds>/ASHE-<m>-v5/maps/seed<s>.pkl).
+Requires the fitted maps of scripts/run_tristana.py (results/<ds>/TRISTANA-<m>-v5/maps/seed<s>.pkl).
 """
 import argparse
 import json
@@ -14,10 +14,10 @@ import lightgbm as lgb  # noqa: E402
 import numpy as np  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
-from ashe_exp.data import load_config, load_dataset, split  # noqa: E402
-from ashe_exp.evaluate import evaluate_predictions, tstr_predict  # noqa: E402
-from ashe_exp.pipeline import load_pickle, save_json  # noqa: E402
-from ashe_exp.repair import OrdinalEncoder, RepairMap  # noqa: E402
+from tristana.data import load_config, load_dataset, split  # noqa: E402
+from tristana.evaluate import evaluate_predictions, tstr_predict  # noqa: E402
+from tristana.pipeline import load_pickle, save_json  # noqa: E402
+from tristana.repair import OrdinalEncoder, RepairMap  # noqa: E402
 
 
 def cell_auc(ds, tr, te, cols):
@@ -61,12 +61,12 @@ def main():
     ap.add_argument("--eps", type=float, default=0.0)
     ap.add_argument("--seeds", type=int, nargs="*")
     ap.add_argument("--config", default="config.yaml")
-    ap.add_argument("--variant", default="v5", help="suffix of the ASHE result folder (ASHE-Q-v5); '' for none")
+    ap.add_argument("--variant", default="v5", help="suffix of the TRISTANA result folder (TRISTANA-Q-v5); '' for none")
     args = ap.parse_args()
     cfg = load_config(args.config)
     e = cfg["experiment"]
     ds = load_dataset(args.dataset, cfg)
-    root = Path("results") / args.dataset / (f"ASHE-{args.model}" + (f"-{args.variant}" if args.variant else ""))
+    root = Path("results") / args.dataset / (f"TRISTANA-{args.model}" + (f"-{args.variant}" if args.variant else ""))
     for seed in (args.seeds if args.seeds is not None else e["seeds"]):
         train, test = split(ds, seed, e["test_size"])
         rm = load_pickle(root / "maps" / f"seed{seed}.pkl")[args.eps]

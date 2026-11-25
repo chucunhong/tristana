@@ -1,11 +1,11 @@
-"""SENNA on the ASHE splits, ported from the authors' repository (github.com/chucunhong/senna, cloned to
+"""SENNA on the TRISTANA splits, ported from the authors' repository (github.com/chucunhong/senna, cloned to
 external/senna, or to the folder given by the environment variable SENNA_DIR). The model code (CD_Model, losses,
 training loop) is imported from the repository unchanged; the steps around it follow scripts/cluster.py,
 generate.py and validate.py of the repository.
 
   python scripts/run_senna.py --dataset german --seeds 0
 
-Changes needed to run SENNA on the five benchmarks under the ASHE protocol (also stated in the paper):
+Changes needed to run SENNA on the five benchmarks under the TRISTANA protocol (also stated in the paper):
   * Serialization. The repository has hand-written sentence templates for German credit, Adult and Credit scoring
     only. We use one generic template for every dataset, "<column> is <value>" for each column joined by "; ",
     with the label clause last; the label clause is removed before encoding, as in the repository.
@@ -15,7 +15,7 @@ Changes needed to run SENNA on the five benchmarks under the ASHE protocol (also
     1,000 updates (6 epochs on 3,000 records, 23 on German credit), instead of all records and 100 epochs, because
     of a 4 GB GPU. Runs in which more than 1% of the batches fail are rejected.
   * Seeds. Because of its cost, SENNA is run for seed 0 only.
-  * Backbone. qwen3.8-flash through the ASHE client (same endpoint and cache) instead of Gemini.
+  * Backbone. qwen3.8-flash through the TRISTANA client (same endpoint and cache) instead of Gemini.
   * Fair mode with every protected attribute of the dataset in the fairness governor (the repository default is
     sex only), so that balancing covers the intersectional cells.
   * Output size. The final balancing of the repository (labels 50/50, protected groups balanced within each label)
@@ -47,10 +47,10 @@ SENNA = Path(os.environ["SENNA_DIR"]) if os.environ.get("SENNA_DIR") else next(
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ashe_exp.data import load_config, load_dataset, split  # noqa: E402
-from ashe_exp.llm import extract_json  # noqa: E402
-from ashe_exp.pipeline import evaluate_run, get_client, save_json  # noqa: E402
-from ashe_exp.synth import ColumnSpec  # noqa: E402
+from tristana.data import load_config, load_dataset, split  # noqa: E402
+from tristana.llm import extract_json  # noqa: E402
+from tristana.pipeline import evaluate_run, get_client, save_json  # noqa: E402
+from tristana.synth import ColumnSpec  # noqa: E402
 
 SYSTEM = ("You are a tabular synthetic data generator. You produce realistic yet diverse synthetic samples that "
           "mirror the feature-label distributions of the provided examples.")

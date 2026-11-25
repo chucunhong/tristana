@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ashe_exp.data import load_config  # noqa: E402
-from ashe_exp.llm import LLMClient, extract_json  # noqa: E402
+from tristana.data import load_config  # noqa: E402
+from tristana.llm import LLMClient, extract_json  # noqa: E402
 
 cfg = load_config("config.yaml")
 for key, model in cfg["llm"]["models"].items():

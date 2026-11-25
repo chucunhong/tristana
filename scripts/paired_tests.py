@@ -1,10 +1,10 @@
-"""Paired comparison of ASHE with every baseline over (dataset, seed) pairs.
+"""Paired comparison of TRISTANA with every baseline over (dataset, seed) pairs.
 
   python scripts/paired_tests.py
 
-For each baseline B and metric (AUC, SP over all cells, CSP_R; XGBoost), the pairs are the runs of B and of ASHE
+For each baseline B and metric (AUC, SP over all cells, CSP_R; XGBoost), the pairs are the runs of B and of TRISTANA
 on the same dataset and seed (train on synthetic, test on real for both).
-Reported are the median difference ASHE minus B, the number of pairs in which ASHE is
+Reported are the median difference TRISTANA minus B, the number of pairs in which TRISTANA is
 better, and the two-sided Wilcoxon signed-rank p-value with Holm correction over the baselines of one metric.
 Writes tables/paired_tests.tex and tables/paired_tests.json.
 """
@@ -39,8 +39,8 @@ def holm(ps):
 def main():
     cfg = yaml.safe_load(open("config.yaml"))
     out = {}
-    for ashe in ("ASHE-Q-v5", "ASHE-D-v5"):
-        out[ashe] = {}
+    for ours in ("TRISTANA-Q-v5", "TRISTANA-D-v5"):
+        out[ours] = {}
         for metric, lower in METRICS:
             rows = []
             for b, proto in BASE:
@@ -48,7 +48,7 @@ def main():
                 for ds in DS:
                     allname = "SP[" + "x".join(cfg["datasets"][ds]["protected"]) + "]"
                     for s in range(3):
-                        fa = Path(f"results/{ds}/{ashe}/eps0.0/seed{s}.json")
+                        fa = Path(f"results/{ds}/{ours}/eps0.0/seed{s}.json")
                         fb = Path(f"results/{ds}/{b}/seed{s}.json")
                         if fa.exists() and fb.exists():
                             a = value(json.loads(fa.read_text()), "raw", metric, allname)
@@ -65,7 +65,7 @@ def main():
             adj[ok] = holm(ps[ok])
             for r, a in zip(rows, adj):
                 r["p_holm"] = float(a)
-            out[ashe][metric] = rows
+            out[ours][metric] = rows
     Path("tables").mkdir(exist_ok=True)
     Path("tables/paired_tests.json").write_text(json.dumps(out, indent=1))
 
@@ -75,13 +75,13 @@ def main():
         return f"{r['median']:+.{nd}f}{star} & {r['better']}/{r['n']} & {p}"
     lines = []
     for b, _ in BASE:
-        r = [next(x for x in out["ASHE-Q-v5"][m] if x["baseline"] == b) for m, _ in METRICS]
+        r = [next(x for x in out["TRISTANA-Q-v5"][m] if x["baseline"] == b) for m, _ in METRICS]
         lines.append(f"{DISPLAY.get(b, b)} & " + " & ".join(cell(x) for x in r) + " \\\\")
     Path("tables/paired_tests.tex").write_text("\n".join(lines), encoding="utf-8")
-    for ashe in out:
-        print("==", ashe)
+    for ours in out:
+        print("==", ours)
         for m, _ in METRICS:
-            for r in out[ashe][m]:
+            for r in out[ours][m]:
                 print(f"  {m:6s} {r['baseline']:13s} n={r['n']:2d} median={r['median']:+.3f} better={r['better']:2d} "
                       f"p={r['p']:.4f} holm={r['p_holm']:.4f}")
 

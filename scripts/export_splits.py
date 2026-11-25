@@ -1,4 +1,4 @@
-"""Write the train/test splits used by ASHE so that baselines are trained on exactly the same data.
+"""Write the train/test splits used by TRISTANA so that baselines are trained on exactly the same data.
 
   python scripts/export_splits.py --dataset adult
   -> data/splits/adult/seed0_train.csv, seed0_test.csv, ...
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ashe_exp.data import load_config, load_dataset, split  # noqa: E402
+from tristana.data import load_config, load_dataset, split  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--dataset", required=True)

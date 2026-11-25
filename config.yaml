@@ -1,9 +1,11 @@
 # ---------------------------------------------------------------------------
-# ASHE experiments with two backbones on Alibaba Cloud Model Studio:
-#   qwen3.8-flash (ASHE-Q) and deepseek-v4.1-flash (ASHE-D)
+# TRISTANA experiments with two backbones on Alibaba Cloud Model Studio:
+#   qwen3.8-flash (TRISTANA-Q) and deepseek-v4.1-flash (TRISTANA-D)
 # Token plan endpoint, JSON mode, thinking off, 3 concurrent calls (Essential plan).
-# Protected attributes, label, outcome columns and resolving columns are fixed per dataset below.
-# Which columns may justify an outcome gap (resolving columns) is a normative choice of the user.
+# Protected attributes, label and outcome columns are fixed per dataset below. The resolving columns, which may
+# justify an outcome gap, are selected by the LLM (resolving: llm): scripts/propose_roles.py asks it
+# experiment.roles_calls times and keeps the columns named by a majority, in roles/<dataset>.json.
+# An explicit list overrides the LLM; it is used only for the offline toy data and the ablation compas_r0.
 # Credit scoring: Field and Changed-phone-number almost determine the label; they are outcome
 # columns here, i.e. generated but never used for prediction.
 # ---------------------------------------------------------------------------
@@ -32,6 +34,8 @@ experiment:
   - 1
   - 2
   test_size: 0.3
+  roles_calls: 5               # LLM calls that propose the resolving columns (majority vote)
+  roles_model: Q               # backbone that selects them, shared by every method
   n_syn: 1000
   batch_size: 50
   n_neighbors: 10
@@ -72,12 +76,7 @@ datasets:
     - sex
     - race
     - age
-    resolving:
-    - workclass
-    - education
-    - education_num
-    - capital_gain
-    - capital_loss
+    resolving: llm             # selected by the LLM, read from roles/adult.json
     outcome: []
     task: Decide whether a person's annual income exceeds 50,000 USD, as used for credit pre-screening.
     columns:
@@ -103,8 +102,7 @@ datasets:
     - sex
     - race
     - age
-    resolving:
-    - SCHL
+    resolving: llm             # selected by the LLM, read from roles/acs_income.json
     outcome: []
     task: Decide whether a person in California has an annual income above 50,000 USD (American Community Survey
       2018).
@@ -127,8 +125,7 @@ datasets:
     - sex
     - race
     - age
-    resolving:
-    - priors_count
+    resolving: llm             # selected by the LLM, read from roles/compas.json
     outcome: []
     task: Decide whether a criminal defendant in Broward County will not reoffend within two years.
     columns:
@@ -168,10 +165,7 @@ datasets:
     protected:
     - sex
     - age
-    resolving:
-    - Linked-cards
-    - INPS_mln_sum
-    - INPS-yes-no
+    resolving: llm             # selected by the LLM, read from roles/credit_scoring.json
     outcome:
     - Field
     - Changed-phone-number
@@ -203,10 +197,7 @@ datasets:
     protected:
     - sex
     - age
-    resolving:
-    - duration
-    - savings
-    - property
+    resolving: llm             # selected by the LLM, read from roles/german.json
     outcome: []
     task: Decide whether a loan applicant is a good credit risk (likely to repay) for a consumer loan.
     columns:

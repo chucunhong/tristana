@@ -16,8 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ashe_exp.data import load_config, load_dataset, norm_cat, split  # noqa: E402
-from ashe_exp.evaluate import _STRATA_CACHE, _csp_r  # noqa: E402
+from tristana.data import load_config, load_dataset, norm_cat, split  # noqa: E402
+from tristana.evaluate import _STRATA_CACHE, _csp_r  # noqa: E402
 
 DS = ["adult", "acs_income", "compas", "credit_scoring", "german"]
 
@@ -47,7 +47,7 @@ def main():
             rng = np.random.default_rng(s)
             row.setdefault("real", []).append(csp_labels(train, ds))
             row.setdefault("real_null", []).append(np.mean([csp_labels(train, ds, rng) for _ in range(20)]))
-            for m in ("ASHE-Q-v5", "ASHE-D-v5"):
+            for m in ("TRISTANA-Q-v5", "TRISTANA-D-v5"):
                 syn = pd.read_csv(f"outputs/{name}/{m}/eps0.0/seed{s}.csv")
                 for c in ds.protected + ds.resolving + ds.features:
                     if c not in ds.numeric:

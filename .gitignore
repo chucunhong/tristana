@@ -14,11 +14,23 @@ cache/
 models/
 checkpoints/
 results/
-outputs/
 logs/
 tables/
-figures/
 *.pkl
+
+# synthetic data: only the runs reported in the paper are tracked, i.e. TRISTANA-Q/D with selective repair
+# (v5, eps0.0) and the seven baselines on the five benchmarks; budget runs, ablations and test data are not
+outputs/toy/
+outputs/compas_r0/
+outputs/*/ablation-*/
+outputs/*/Repair+CTGAN/
+outputs/*/TRISTANA-Q/
+outputs/*/TRISTANA-D/
+outputs/*/TRISTANA-*-random-*/
+outputs/*/TRISTANA-*-uniform-*/
+outputs/*/TRISTANA-*-labllm*/
+outputs/*/TRISTANA-*-v5/eps*/
+!outputs/*/TRISTANA-*-v5/eps0.0/
 
 # exported splits (scripts/export_splits.py) and third-party code (e.g. external/senna)
 data/splits/

@@ -1,4 +1,4 @@
-"""TabDDPM and DECAF baselines with synthcity, trained on the ASHE split of each seed.
+"""TabDDPM and DECAF baselines with synthcity, trained on the TRISTANA split of each seed.
 
 synthcity has pinned dependencies, so this script runs in the separate environment .venv_sc and only writes
 the synthetic data; evaluation uses the main environment and the same evaluate_run as every other method:
@@ -12,7 +12,7 @@ Configuration (also stated in the paper):
            capped at about 6,000 gradient steps (1,000 epochs on German, COMPAS and Credit scoring, about 190 and
            150 epochs on Adult and ACS Income) to fit the CPU budget.
   DECAF    synthcity plugin "decaf" (van Breugel et al. 2021) with its default training. The DAG is the plan of
-           ASHE-Q for the same seed (key "parents"), so that both methods use the same graph. At generation every
+           TRISTANA-Q for the same seed (key "parents"), so that both methods use the same graph. At generation every
            edge leaving a protected attribute is removed (DECAF-DP, demographic parity variant).
            NOT REPORTED: on German credit seed 0 the debiasing generator returned a constant for every node with a
            parent in the DAG (label always 1, purpose and installment rate a single value), with and without removed
@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ashe_exp.data import load_config, load_dataset  # noqa: E402
+from tristana.data import load_config, load_dataset  # noqa: E402
 
 
 def encode(df, ds):
@@ -99,7 +99,7 @@ def main():
             m.fit(GenericDataLoader(enc, target_column=ds.label))
             syn = m.generate(count=a.n_syn).dataframe()
         else:
-            plan = json.loads((Path("results") / a.dataset / "ASHE-Q" / f"plan_Q_seed{seed}.json").read_text())
+            plan = json.loads((Path("results") / a.dataset / "TRISTANA-Q" / f"plan_Q_seed{seed}.json").read_text())
             dag = [(p, c) for c, ps in plan["parents"].items() for p in ps if p in cols and c in cols]
             biased = {}
             for p, c in dag:

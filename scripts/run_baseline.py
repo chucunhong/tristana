@@ -1,10 +1,10 @@
-"""Baselines trained on exactly the ASHE training split of each seed and evaluated with the same code.
+"""Baselines trained on exactly the TRISTANA training split of each seed and evaluated with the same code.
 
   python scripts/run_baseline.py --method CTGAN --dataset german --seeds 0 1 2
   methods: CTGAN, TabFairGAN, GReaT, CLLM, TabGen-ICL
   -> outputs/<dataset>/<method>/seed<s>.csv, results/<dataset>/<method>/seed<s>.json
 
-All methods produce --n-syn records (default 3000, the size used for ASHE). Implementation notes, also stated
+All methods produce --n-syn records (default 3000, the size used for TRISTANA). Implementation notes, also stated
 in the paper:
   CTGAN       ctgan package, 300 epochs (100 on training sets above 20,000 records, which are subsampled to
               40,000 records).
@@ -12,7 +12,7 @@ in the paper:
               the protected attribute with the largest gap in positive rates on the training data, binarised as
               its group with the lowest positive rate against all others, desired outcome Y = 1.
   GReaT       be_great with distilgpt2. Training is limited to 5,000 records and about 1,000 steps of 16 rows (GTX 1650 GPU).
-  CLLM        our reimplementation of Seedat et al. (2024) with the ASHE client and backbone: whole records
+  CLLM        our reimplementation of Seedat et al. (2024) with the TRISTANA client and backbone: whole records
               generated from 20 random real exemplars per call, then data-centric curation that removes records
               whose label an XGBoost model trained on real data finds hard (mean confidence in the generated
               label below 0.2 over the boosting checkpoints).
@@ -31,8 +31,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ashe_exp.data import load_config, load_dataset, norm_cat, split  # noqa: E402
-from ashe_exp.pipeline import evaluate_run, save_json  # noqa: E402
+from tristana.data import load_config, load_dataset, norm_cat, split  # noqa: E402
+from tristana.pipeline import evaluate_run, save_json  # noqa: E402
 
 ROW_PROMPT = """Dataset: {description}
 
@@ -148,11 +148,11 @@ def run_great(ds, train, n, seed):
 
 # ------------------------------------------------------------------------------------------------- LLM baselines
 class RowGen:
-    """Whole-record ICL generation with the ASHE client (same backbone, cache and JSON mode)."""
+    """Whole-record ICL generation with the TRISTANA client (same backbone, cache and JSON mode)."""
 
     def __init__(self, ds, train, cfg, model_key, seed, tag):
-        from ashe_exp.pipeline import get_client
-        from ashe_exp.synth import ColumnSpec
+        from tristana.pipeline import get_client
+        from tristana.synth import ColumnSpec
         self.ds, self.cfg, self.seed, self.tag = ds, cfg, seed, tag
         self.client = get_client(model_key, cfg, False, seed)
         self.specs = {c: ColumnSpec(ds, train, c) for c in all_cols(ds)}
@@ -168,7 +168,7 @@ class RowGen:
         prompt = ROW_PROMPT.format(description=self.ds.description, columns=self.columns, examples=examples, n=n)
         msgs = [{"role": "system", "content": "You generate realistic records of a synthetic table. Answer with JSON only."},
                 {"role": "user", "content": prompt}]
-        from ashe_exp.llm import extract_json
+        from tristana.llm import extract_json
         try:
             txt = self.client.complete(msgs, self.cfg["llm"]["temperature_gen"], self.cfg["llm"].get("top_p_gen"),
                                        key=f"{self.tag}|{key}", max_tokens=8000)
@@ -196,7 +196,7 @@ class RowGen:
 def curate_cllm(ds, train, syn, seed, thresh=0.2):
     """Data-centric curation: confidence of an XGBoost model trained on real data in the generated label,
     averaged over boosting checkpoints; records with mean confidence below thresh are removed."""
-    from ashe_exp.evaluate import encode_pair, make_classifier
+    from tristana.evaluate import encode_pair, make_classifier
     feats = ds.protected + ds.resolving + ds.features
     Xa, Xb = encode_pair(train, syn, feats, ds.numeric)
     m = make_classifier("xgb", seed).fit(Xa, train[ds.label].astype(int).to_numpy())
@@ -230,7 +230,7 @@ def run_cllm(ds, train, n, seed, cfg, model_key):
 
 def run_tabgen(ds, train, n, seed, cfg, model_key, per_round=300):
     from sklearn.neighbors import NearestNeighbors
-    from ashe_exp.evaluate import encode_pair
+    from tristana.evaluate import encode_pair
     g = RowGen(ds, train, cfg, model_key, seed, f"TabGenICL|{ds.name}|seed{seed}")
     rng = np.random.default_rng(seed)
     feats = all_cols(ds)

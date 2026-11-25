@@ -25,7 +25,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from sklearn.manifold import TSNE  # noqa: E402
 
-from ashe_exp.data import load_config, load_dataset, norm_cat, split  # noqa: E402
+from tristana.data import load_config, load_dataset, norm_cat, split  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 from sklearn.model_selection import StratifiedKFold, cross_val_predict  # noqa: E402
@@ -100,7 +100,7 @@ def cell_auc(X, cells, seed):
 
 METHODS = [("CTGAN", "CTGAN"), ("TabDDPM", "TabDDPM"), ("GReaT", "GReaT"), ("Curated LLM", "CLLM"),
            ("TabGen-ICL", "TabGen-ICL"), ("TabFairGAN", "TabFairGAN"), ("SENNA", "SENNA"),
-           ("ASHE-Q", "ASHE-Q-v5/eps0.0"), ("ASHE-D", "ASHE-D-v5/eps0.0")]
+           ("TRISTANA-Q", "TRISTANA-Q-v5/eps0.0"), ("TRISTANA-D", "TRISTANA-D-v5/eps0.0")]
 TEXTWIDTH = 5.15
 
 

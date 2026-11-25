@@ -123,12 +123,12 @@ def main():
         labs = ["$\\times$".join(SHORT[x] for x in c) for c in combos(prot)]
         allsp = f"SP[{'x'.join(prot)}]"
         specs = [("Original", "Original")] + [(DISPLAY.get(b, b), b) for b in BASE] + \
-                [("\\textbf{ASHE-Q}", "ASHE-Q-v5/eps0.0"),
-                 ("\\textbf{ASHE-D}", "ASHE-D-v5/eps0.0")]
+                [("\\textbf{TRISTANA-Q}", "TRISTANA-Q-v5/eps0.0"),
+                 ("\\textbf{TRISTANA-D}", "TRISTANA-D-v5/eps0.0")]
         runs = {n: load(f"results/{ds}/{m}/seed*.json") for n, m in specs}
         grey = {n for n, _ in specs if n != "Original" and runs[n]
                 and stats(runs[n], "raw", ["BA"])[0][0] < MIN_BA}
-        null_runs = runs["\\textbf{ASHE-Q}"]
+        null_runs = runs["\\textbf{TRISTANA-Q}"]
 
         def null_row(cols):
             out = []

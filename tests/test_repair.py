@@ -17,9 +17,9 @@ import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
-from ashe_exp.data import load_config, load_dataset, split  # noqa: E402
-from ashe_exp.evaluate import evaluate_predictions, tstr_predict  # noqa: E402
-from ashe_exp.repair import OrdinalEncoder, RepairMap  # noqa: E402
+from tristana.data import load_config, load_dataset, split  # noqa: E402
+from tristana.evaluate import evaluate_predictions, tstr_predict  # noqa: E402
+from tristana.repair import OrdinalEncoder, RepairMap  # noqa: E402
 
 
 @pytest.fixture(scope="module")

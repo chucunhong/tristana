@@ -1,7 +1,7 @@
 """Evaluate synthetic data produced by another method (baselines) or the original training data.
 
 The CSV of seed s must have been generated from the training split of seed s produced by
-ashe_exp.data.split (70/30, stratified by label and cell), with the same column names.
+tristana.data.split (70/30, stratified by label and cell), with the same column names.
 
   python scripts/eval_external.py --dataset adult --method Original
   python scripts/eval_external.py --dataset adult --method CTGAN --dir outputs/adult/CTGAN
@@ -14,8 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd  # noqa: E402
 
-from ashe_exp.data import load_config, load_dataset, norm_cat, split  # noqa: E402
-from ashe_exp.pipeline import evaluate_run, save_json  # noqa: E402
+from tristana.data import load_config, load_dataset, norm_cat, split  # noqa: E402
+from tristana.pipeline import evaluate_run, save_json  # noqa: E402
 
 
 def read_syn(path, ds):

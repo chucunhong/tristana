@@ -21,7 +21,7 @@ DSNAME = {"adult": "Adult", "german": "German credit", "credit_scoring": "Credit
           "acs_income": "ACS Income"}
 BASE = ["CTGAN", "TabDDPM", "GReaT", "CLLM", "TabGen-ICL", "TabFairGAN", "SENNA"]
 DISPLAY = {"CLLM": "Curated LLM"}
-ASHE = {"ASHE-Q": "ASHE-Q-v5", "ASHE-D": "ASHE-D-v5"}
+TRISTANA = {"TRISTANA-Q": "TRISTANA-Q-v5", "TRISTANA-D": "TRISTANA-D-v5"}
 
 
 def load(glob):
@@ -29,7 +29,7 @@ def load(glob):
 
 
 def runs_of(ds, m, eps="0.0"):
-    if m.startswith("ASHE"):
+    if m.startswith("TRISTANA"):
         return load(f"results/{ds}/{m}/eps{eps}/seed*.json")
     return load(f"results/{ds}/{m}/seed*.json")
 
@@ -80,7 +80,7 @@ def main():
     for ds in DS:
         rows = []
         for name, m in [(DISPLAY.get(b, b), b) for b in BASE] + \
-                [(f"\\textbf{{{a}}}", folder) for a, folder in ASHE.items()]:
+                [(f"\\textbf{{{a}}}", folder) for a, folder in TRISTANA.items()]:
             rs = runs_of(ds, m)
             if rs:
                 q = [ms([r["quality"]["raw"][k] for r in rs]) for k in ("Density", "Coverage", "DCR")]
@@ -96,7 +96,7 @@ def main():
 
     # ---------------- DT, NB, MLP, kNN (settings of SENNA): AUC and SP over all cells, two tables
     methods = [("Original", "Original")] + [(DISPLAY.get(b, b), b) for b in BASE]
-    methods += [(f"\\textbf{{{a}}}", folder) for a, folder in ASHE.items()]
+    methods += [(f"\\textbf{{{a}}}", folder) for a, folder in TRISTANA.items()]
     names = ["Adult", "ACS Income", "COMPAS", "Credit scoring", "German credit"]
     tabs = []
     for metric, lower, title in (("AUC", False, "AUC"), ("SPM", True, "SP over all intersectional cells")):
@@ -138,7 +138,7 @@ def main():
     # ---------------- cost per 1,000 records, and the novelty share rho
     cost, rho = [], {}
     for ds in DS:
-        for a, folder in ASHE.items():
+        for a, folder in TRISTANA.items():
             rs = runs_of(ds, folder)
             rs_t = [r for r in rs if r["meta"].get("seconds", {}).get("generate")]
             if not rs:
@@ -168,7 +168,7 @@ def main():
         subs = ["x".join(c) for r in range(1, len(prot) + 1) for c in combinations(prot, r)]
         keys = ["F1", "AUC"] + [f"SP[{s}]" for s in subs] + ["CSP_R", "EOD", "PP", "ABROCA", "eps-DF", "TI",
                                                               "null_SP_all", "null_CSP_R"]
-        for m in ["Original"] + BASE + list(ASHE.values()):
+        for m in ["Original"] + BASE + list(TRISTANA.values()):
             rs = runs_of(ds, m)
             for proto in ("raw", "dep"):
                 if rs and f"{proto}|xgb" in rs[0]["classifiers"]:
