@@ -16,8 +16,8 @@ The paper is under review.
 
 Synthetic tabular data is increasingly used to train models in regulated domains, where records describe people
 through several protected attributes at once, and gaps between intersectional groups remain when fairness-aware
-generators repair attributes one at a time. TRISTANA fixes **resolving columns** through which protected attributes may
-legitimately act, maps every other feature into a **fair space** by transporting its distribution in each
+generators repair attributes one at a time. TRISTANA lets the LLM select the **resolving columns** through which
+protected attributes may legitimately act, by majority vote over repeated calls, maps every other feature into a **fair space** by transporting its distribution in each
 intersectional cell to the **Wasserstein barycenter** of all cells, and lets the LLM generate records in this space
 through **prompts that never reveal the cell**. Because no prompt depends on the cell, the parity of the generator does
 not rely on what the LLM infers. On five benchmarks with up to three protected attributes and two LLM backbones, the
