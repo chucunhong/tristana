@@ -2,7 +2,7 @@
 
   python scripts/prepare_data.py --dataset all
 Raw files go to data/raw/ (see README): zeri_adult.csv (or adult.data / adult.test from UCI),
-zeri_german.csv (or german.data from UCI), credit_scoring.csv, compas-scores-two-years.csv,
+zeri_german.csv (or german.data from UCI), credit_scoring.csv,
 acs_income_CA_2018.csv. The first three are the files of the SENNA repository (data/).
 """
 import argparse
@@ -14,7 +14,6 @@ import pandas as pd
 
 RAW = Path("data/raw")
 UCI = "https://archive.ics.uci.edu/ml/machine-learning-databases"
-COMPAS_URL = "https://raw.githubusercontent.com/propublica/compas-analysis/master/compas-scores-two-years.csv"
 
 
 def fetch(url, path):
@@ -132,18 +131,6 @@ def credit_scoring():
     save("credit_scoring", df)
 
 
-def compas():
-    df = pd.read_csv(fetch(COMPAS_URL, RAW / "compas-scores-two-years.csv"))
-    df = df[(df["days_b_screening_arrest"] <= 30) & (df["days_b_screening_arrest"] >= -30)]
-    df = df[(df["is_recid"] != -1) & (df["c_charge_degree"] != "O") & (df["score_text"] != "N/A")]
-    df = df[["sex", "age", "race", "juv_fel_count", "juv_misd_count", "juv_other_count", "priors_count",
-             "c_charge_degree", "two_year_recid"]].copy()
-    df["race"] = np.where(df["race"] == "African-American", "African-American", "other")
-    df["age"] = pd.cut(df["age"], [0, 24, 45, 200], labels=["<25", "25-45", ">45"]).astype(str)
-    df["c_charge_degree"] = df["c_charge_degree"].map({"F": "felony", "M": "misdemeanor"})
-    df["no_recid"] = (df.pop("two_year_recid") == 0).astype(int)    # favourable outcome
-    save("compas", df.reset_index(drop=True))
-
 
 def acs_income():
     path = RAW / "acs_income_CA_2018.csv"        # written by scripts/download_acs.py
@@ -159,7 +146,7 @@ def acs_income():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    jobs = {"adult": adult, "german": german, "credit_scoring": credit_scoring, "compas": compas,
+    jobs = {"adult": adult, "german": german, "credit_scoring": credit_scoring,
             "acs_income": acs_income}
     ap.add_argument("--dataset", default="all", choices=["all", *jobs])
     a = ap.parse_args()

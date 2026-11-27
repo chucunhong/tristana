@@ -5,7 +5,7 @@
 # Protected attributes, label and outcome columns are fixed per dataset below. The resolving columns, which may
 # justify an outcome gap, are selected by the LLM (resolving: llm): scripts/propose_roles.py asks it
 # experiment.roles_calls times and keeps the columns named by a majority, in roles/<dataset>.json.
-# An explicit list overrides the LLM; it is used only for the offline toy data and the ablation compas_r0.
+# An explicit list overrides the LLM; it is used only for the offline toy data.
 # Credit scoring: Field and Changed-phone-number almost determine the label; they are outcome
 # columns here, i.e. generated but never used for prediction.
 # ---------------------------------------------------------------------------
@@ -118,46 +118,6 @@ datasets:
       race: Race (White / non-White)
       age: Age group (<=30, 31-50, >50)
       PINCP: 1 if annual income > 50K USD, else 0
-  compas:
-    path: data/processed/compas/data.csv
-    label: no_recid
-    protected:
-    - sex
-    - race
-    - age
-    resolving: llm             # selected by the LLM, read from roles/compas.json
-    outcome: []
-    task: Decide whether a criminal defendant in Broward County will not reoffend within two years.
-    columns:
-      sex: Sex (Female / Male)
-      race: Race (African-American / other)
-      age: Age group (<25, 25-45, >45)
-      juv_fel_count: Number of juvenile felonies
-      juv_misd_count: Number of juvenile misdemeanors
-      juv_other_count: Number of other juvenile offences
-      priors_count: Number of prior offences
-      c_charge_degree: Degree of the current charge (felony / misdemeanor)
-      no_recid: 1 = no recidivism within two years, 0 = recidivism
-  compas_r0:   # COMPAS without resolving columns: priors count is transported like every other feature
-    path: data/processed/compas/data.csv
-    label: no_recid
-    protected:
-    - sex
-    - race
-    - age
-    resolving: []
-    outcome: []
-    task: Decide whether a criminal defendant in Broward County will not reoffend within two years.
-    columns:
-      sex: Sex (Female / Male)
-      race: Race (African-American / other)
-      age: Age group (<25, 25-45, >45)
-      juv_fel_count: Number of juvenile felonies
-      juv_misd_count: Number of juvenile misdemeanors
-      juv_other_count: Number of other juvenile offences
-      priors_count: Number of prior offences
-      c_charge_degree: Degree of the current charge (felony / misdemeanor)
-      no_recid: 1 = no recidivism within two years, 0 = recidivism
   credit_scoring:
     path: data/processed/credit_scoring/data.csv
     categorical: [Language, Marital, Field, Region]   # nominal codes

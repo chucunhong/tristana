@@ -19,7 +19,7 @@ import pandas as pd  # noqa: E402
 from tristana.data import load_config, load_dataset, norm_cat, split  # noqa: E402
 from tristana.evaluate import _STRATA_CACHE, _csp_r  # noqa: E402
 
-DS = ["adult", "acs_income", "compas", "credit_scoring", "german"]
+DS = ["adult", "acs_income", "credit_scoring", "german"]
 
 
 def csp_labels(df, ds, rng=None):

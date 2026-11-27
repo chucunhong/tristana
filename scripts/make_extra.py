@@ -16,8 +16,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-DS = ["adult", "acs_income", "compas", "credit_scoring", "german"]
-DSNAME = {"adult": "Adult", "german": "German credit", "credit_scoring": "Credit scoring", "compas": "COMPAS",
+DS = ["adult", "acs_income", "credit_scoring", "german"]
+DSNAME = {"adult": "Adult", "german": "German credit", "credit_scoring": "Credit scoring",
           "acs_income": "ACS Income"}
 BASE = ["CTGAN", "TabDDPM", "GReaT", "CLLM", "TabGen-ICL", "TabFairGAN", "SENNA"]
 DISPLAY = {"CLLM": "Curated LLM"}
@@ -97,7 +97,7 @@ def main():
     # ---------------- DT, NB, MLP, kNN (settings of SENNA): AUC and SP over all cells, two tables
     methods = [("Original", "Original")] + [(DISPLAY.get(b, b), b) for b in BASE]
     methods += [(f"\\textbf{{{a}}}", folder) for a, folder in TRISTANA.items()]
-    names = ["Adult", "ACS Income", "COMPAS", "Credit scoring", "German credit"]
+    names = ["Adult", "ACS Income", "Credit scoring", "German credit"]
     tabs = []
     for metric, lower, title in (("AUC", False, "AUC"), ("SPM", True, "SP over all intersectional cells")):
         blocks = []

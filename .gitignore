@@ -19,9 +19,8 @@ tables/
 *.pkl
 
 # synthetic data: only the runs reported in the paper are tracked, i.e. TRISTANA-Q/D with selective repair
-# (v5, eps0.0) and the seven baselines on the five benchmarks; budget runs, ablations and test data are not
+# (v5, eps0.0) and the seven baselines on the four benchmarks; budget runs, ablations and test data are not
 outputs/toy/
-outputs/compas_r0/
 outputs/*/ablation-*/
 outputs/*/Repair+CTGAN/
 outputs/*/TRISTANA-Q/

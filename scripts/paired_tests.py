@@ -15,7 +15,7 @@ import numpy as np
 import yaml
 from scipy.stats import wilcoxon
 
-DS = ["adult", "acs_income", "compas", "credit_scoring", "german"]
+DS = ["adult", "acs_income", "credit_scoring", "german"]
 BASE = [("CTGAN", "raw"), ("TabDDPM", "raw"), ("GReaT", "raw"), ("CLLM", "raw"), ("TabGen-ICL", "raw"),
         ("TabFairGAN", "raw"), ("SENNA", "raw")]
 DISPLAY = {"CLLM": "Curated LLM"}

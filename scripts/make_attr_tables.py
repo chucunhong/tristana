@@ -13,8 +13,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-DS = ["adult", "acs_income", "compas", "german", "credit_scoring"]
-DSNAME = {"adult": "Adult", "german": "German credit", "credit_scoring": "Credit scoring", "compas": "COMPAS",
+DS = ["adult", "acs_income", "german", "credit_scoring"]
+DSNAME = {"adult": "Adult", "german": "German credit", "credit_scoring": "Credit scoring",
           "acs_income": "ACS Income"}
 BASE = ["CTGAN", "TabDDPM", "GReaT", "CLLM", "TabGen-ICL", "TabFairGAN", "SENNA"]
 DISPLAY = {"CLLM": "Curated LLM"}

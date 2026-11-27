@@ -9,7 +9,7 @@ the synthetic data; evaluation uses the main environment and the same evaluate_r
 Configuration (also stated in the paper):
   TabDDPM  synthcity plugin "ddpm" (Kotelnikov et al. 2023) with its default architecture and schedule
            (MLP denoiser, 1,000 diffusion steps, batch 1,024), label as classification target, 1,000 epochs
-           capped at about 6,000 gradient steps (1,000 epochs on German, COMPAS and Credit scoring, about 190 and
+           capped at about 6,000 gradient steps (1,000 epochs on German and Credit scoring, about 190 and
            150 epochs on Adult and ACS Income) to fit the CPU budget.
   DECAF    synthcity plugin "decaf" (van Breugel et al. 2021) with its default training. The DAG is the plan of
            TRISTANA-Q for the same seed (key "parents"), so that both methods use the same graph. At generation every

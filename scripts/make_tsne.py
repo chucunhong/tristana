@@ -31,7 +31,7 @@ from sklearn.metrics import roc_auc_score  # noqa: E402
 from sklearn.model_selection import StratifiedKFold, cross_val_predict  # noqa: E402
 from sklearn.preprocessing import LabelEncoder  # noqa: E402
 
-NAMES = {"adult": "Adult", "acs_income": "ACS Income", "compas": "COMPAS", "german": "German credit",
+NAMES = {"adult": "Adult", "acs_income": "ACS Income", "german": "German credit",
          "credit_scoring": "Credit scoring"}
 # 12 cells: hue by the first two attributes, lightness by the third
 PAL12 = ["#08519c", "#3182bd", "#9ecae1", "#a63603", "#e6550d", "#fdae6b",
@@ -116,7 +116,7 @@ def prepare(frame, ds, cols):
 def main():
     Path("figures").mkdir(exist_ok=True)
     ap = argparse.ArgumentParser()
-    ap.add_argument("--datasets", nargs="*", default=["adult", "acs_income", "compas", "german", "credit_scoring"])
+    ap.add_argument("--datasets", nargs="*", default=["adult", "acs_income", "german", "credit_scoring"])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n", type=int, default=1000)
     ap.add_argument("--jobs", type=int, default=6)

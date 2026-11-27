@@ -2,7 +2,7 @@
 # TRISTANA as evaluated in the paper: resolving columns selected by the LLM, label model on the resolving columns and
 # transported features, selective repair (--gate), 3,000 synthetic records, seeds 0, 1 and 2.
 # Finished seeds are skipped, so a stopped queue resumes.
-# Usage: ./run_tristana.sh Q german compas credit_scoring adult acs_income     (Q = qwen3.8-flash, D = deepseek-v4.1-flash)
+# Usage: ./run_tristana.sh Q german credit_scoring adult acs_income     (Q = qwen3.8-flash, D = deepseek-v4.1-flash)
 cd "$(dirname "$0")"
 mkdir -p logs
 m=$1; shift

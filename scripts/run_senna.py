@@ -5,7 +5,7 @@ generate.py and validate.py of the repository.
 
   python scripts/run_senna.py --dataset german --seeds 0
 
-Changes needed to run SENNA on the five benchmarks under the TRISTANA protocol (also stated in the paper):
+Changes needed to run SENNA on the four benchmarks under the TRISTANA protocol (also stated in the paper):
   * Serialization. The repository has hand-written sentence templates for German credit, Adult and Credit scoring
     only. We use one generic template for every dataset, "<column> is <value>" for each column joined by "; ",
     with the label clause last; the label clause is removed before encoding, as in the repository.
